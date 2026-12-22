@@ -6,7 +6,7 @@ PyTorch code, Google Colab notebooks, and benchmark evaluation suite for **26-cl
 
 ## Highlights
 
-- **Baseline Guided Cross-Attention Architecture** ([`ensemble_time_TF_long_short.ipynb`](ensemble_time_TF_long_short.ipynb), [`time_tf_long_short_p1.py`](time_tf_long_short_p1.py)):
+- **Baseline Guided Cross-Attention Architecture** ([`ensemble_time_TF_long_short.ipynb`](ensemble_time_TF_long_short.ipynb)):
   - Uncollapsed 2D `(Time × 24-Electrode)` temporal CNN + per-electrode causal self-attention + staged time-series-guided time-frequency (`cmor1.5-1.0`) cross-attention fusion (`0–2000 ms`) combined with an early visuomotor specialist (`100–600 ms`).
 - **Improved Multi-Paradigm `OmniEEG-Handwriting` Decoder** ([`improved_handwriting_bci.py`](improved_handwriting_bci.py), [`improved_handwriting_bci_colab.ipynb`](improved_handwriting_bci_colab.ipynb)):
   1. **Stream A — Multi-Resolution Dual-Reference `Pyramid-DualRef-AssembleNet++`**:
@@ -86,7 +86,6 @@ python improved_handwriting_bci.py --data-dir ./mat --subjects 1 2 3 4 5 --windo
 | [`improved_handwriting_bci.py`](improved_handwriting_bci.py) | Standalone production PyTorch CLI (`Pyramid-DualRef-AssembleNet++` + Confidence-Gated `FB-ConvNeXt-TCN`) |
 | [`improved_handwriting_bci_colab.ipynb`](improved_handwriting_bci_colab.ipynb) | Ready-to-run Google Colab notebook (`A100 High-RAM` / `L4` / `T4`) |
 | [`ensemble_time_TF_long_short.ipynb`](ensemble_time_TF_long_short.ipynb) | Original baseline notebook reproducing `35.00%` validation accuracy on Participant 1 |
-| [`time_tf_long_short_p1.py`](time_tf_long_short_p1.py) | Original Participant 1 baseline Python script |
 | [`BENCHMARK_REPORT.md`](BENCHMARK_REPORT.md) | Detailed architectural analysis, surgical ablations, and multi-split statistical & word-decoding tables |
 | [`modal_lab/colab_2dsplit_runner.py`](modal_lab/colab_2dsplit_runner.py) | Exact 2D-split baseline reproduction + `DualRef-AssembleNet++` + `FB-ConvNeXt-TCN` benchmark runner |
 | [`modal_lab/local_2dsplit_pyramid_and_ms.py`](modal_lab/local_2dsplit_pyramid_and_ms.py) | `CAR-64++` Multi-Resolution Pyramid branch + 3-seed `35,100`-trial Multi-Subject Spatial-Adapter Transfer |
