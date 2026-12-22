@@ -1,0 +1,28 @@
+# Unpublished manuscript drafts
+*.docx
+~$*.docx
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Large EEG raw/intermediate binary data & model checkpoints
+*.mat
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.set
+*.fdt
+modal_lab/outputs/
+
+# OS metadata
+.DS_Store
+Thumbs.db

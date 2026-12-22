@@ -1,0 +1,7 @@
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.4
+PyWavelets>=1.5
+torch>=2.3
+nltk>=3.8
+h5py>=3.10
