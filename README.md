@@ -1,4 +1,4 @@
-# Decoding 26-Class Handwriting Imagery From Scalp EEG (`OmniEEG-Handwriting`)
+# Decoding 26-Letter Handwriting Imagery From Scalp EEG
 
 PyTorch code, Google Colab notebooks, and benchmark evaluation suite for **26-class English letter (`A`–`Z`) handwriting-imagery decoding from non-invasive 24-channel scalp EEG** across 50 one-hour recording sessions (`5` participants × `10` visits = `39,000` trials; `300` trials per letter per participant; chance level = `3.85%`).
 
@@ -6,17 +6,17 @@ PyTorch code, Google Colab notebooks, and benchmark evaluation suite for **26-cl
 
 ## Highlights
 
-- **Baseline Guided Cross-Attention Architecture** ([`ensemble_time_TF_long_short.ipynb`](ensemble_time_TF_long_short.ipynb)):
+- **CAR Cross-Attention Baseline** ([`ensemble_time_TF_long_short.ipynb`](ensemble_time_TF_long_short.ipynb)):
   - Uncollapsed 2D `(Time × 24-Electrode)` temporal CNN + per-electrode causal self-attention + staged time-series-guided time-frequency (`cmor1.5-1.0`) cross-attention fusion (`0–2000 ms`) combined with an early visuomotor specialist (`100–600 ms`).
-- **Improved Multi-Paradigm `OmniEEG-Handwriting` Decoder** ([`improved_handwriting_bci.py`](improved_handwriting_bci.py), [`improved_handwriting_bci_colab.ipynb`](improved_handwriting_bci_colab.ipynb)):
-  1. **Stream A — Multi-Resolution Dual-Reference `Pyramid-DualRef-AssembleNet++`**:
+- **Multi-Paradigm Dual-Reference & Sensorimotor Oscillatory Framework** ([`improved_handwriting_bci.py`](improved_handwriting_bci.py), [`improved_handwriting_bci_colab.ipynb`](improved_handwriting_bci_colab.ipynb)):
+  1. **Pathway A — Multi-Scale Dual-Reference Cross-Attention (`CAR + Spherical-Spline CSD`)**:
      - Computes Complex Morlet (`cmor1.5-1.0`) 5-band log-power over the full `[-1000, +3000] ms` epoch on GPU before cropping (eliminating $t = 0$ wavelet boundary distortion).
      - Pairs a dedicated `150 ms` stroke-scale branch (`CAR-64++`) and a 3-scale `[70, 150, 310] ms` branch (`CAR-96++`) on unclipped Common Average Reference (`CAR`) with a leak-free Session-Scalar RMS normalized **3D Spherical-Spline Surface Laplacian (`CSD-96++`, Perrin et al., 1989)** computed from the exact 24-channel Smarting montage ([`modal_lab/chanlocs_24.json`](modal_lab/chanlocs_24.json)), weighted via label-free inter-seed agreement.
      - Fuses all 24 per-electrode causal self-attention projections via batched `torch.bmm` + `F.scaled_dot_product_attention` with band-checkpointed TF projection (`~6×` faster training under FP16 AMP).
-  2. **Stream B — Spatially-Aligned Oscillatory Specialist (`FB-ConvNeXt-TCN`)**:
+  2. **Pathway B — Spatially Aligned Oscillatory Network (`FB-ConvNeXt-TCN`)**:
      - Leak-free regularized session Euclidean Alignment + 8-view filter-bank time series ($\delta/\theta/\mu/\beta$ + $\mu/\beta$ CSD) + 16-channel pre-stimulus baseline-corrected ERD/ERS Morlet spectrogram + dilated `ConvNeXt-TCN` (`dilation = 1, 2, 4, 8`) trained with trial Mixup and SWA.
      - Fused with Stream A using a **strictly unsupervised predictive-confidence gate** $g_{\text{CNX}} = \text{clip}((\bar{p}_{\max} - 0.180) / 0.045, 0, 1)$ requiring **zero validation labels**.
-  3. **Stream C — Leak-Free 5-Subject Spatial-Adapter Transfer (`MS-AssembleNet++`)**:
+  3. **Pathway C — Leak-Free 5-Subject Spatial-Adapter Transfer**:
      - Pretrains a shared 2D Spatio-Temporal Axial-Attention backbone with per-subject `24 × 24` `SubjectSpatialAdapter` heads across all `35,100` training trials (`5 × 7,020`, holding out all validation trials completely) before per-subject fine-tuning ([`modal_lab/local_2dsplit_pyramid_and_ms.py`](modal_lab/local_2dsplit_pyramid_and_ms.py)).
 
 ---
@@ -33,15 +33,15 @@ Full per-subject metrics and exact paired McNemar tests are stored in [`modal_la
 | `DualRef-96++` (`CAR + Spherical-Spline CSD`, `5×`) | 33.85% | **13.72%** | **13.72%** | 9.10% | 17.95% | **17.67%** | — |
 | `Pyramid-DualRef-AssembleNet++` (`Stream A`, `5×`) | 33.97% | 13.21% | 12.82% | **9.62%** | 18.33% | **17.59%** | — |
 | `FB-ConvNeXt-TCN` (`Stream B` Oscillatory Specialist, `5×`) | 24.87% | 8.33% | 8.59% | 6.67% | **22.69%** | **14.23%** | — |
-| **`OmniEEG-Within` (Within-Subject `A + Gated B`)** | **35.77%** | 13.21% | 12.82% | **9.62%** | **21.15%** | **18.51% (`+1.44%`)** | **$p = 8.40 \times 10^{-4}$** |
-| **Flagship `OmniEEG` (Fixed A-Priori Weights `A + B + C`)** | **35.64%** | **13.72%** | **13.33%** | 9.49% | **21.67%** | **18.77% (`+1.69%`)** | **$p = 1.46 \times 10^{-4}$** |
-| **Flagship `OmniEEG` (Out-of-Fold `LOSO` Weights)** | **35.90%** | **13.72%** | **13.85%** | **9.62%** | **21.28%** | **18.87% (`+1.79%`)** | **$p = 5.14 \times 10^{-5}$** |
-| **10k-Word Brown Decoding (Uniform Top-1: `Base` $\rightarrow$ `OmniEEG`)** | 52.1% $\rightarrow$ **57.2%** | 4.6% $\rightarrow$ **5.9%** | 3.1% $\rightarrow$ **3.8%** | 1.7% $\rightarrow$ 1.5% | 11.7% $\rightarrow$ **20.7%** | **14.64% $\rightarrow$ 17.82%** | — |
+| **Within-Participant Heterogeneous (`Pathways A + B`)** | **35.77%** | 13.21% | 12.82% | **9.62%** | **21.15%** | **18.51% (`+1.44%`)** | **$p = 8.40 \times 10^{-4}$** |
+| **Full Multi-Paradigm Ensemble (Fixed Weights `A + B + C`)** | **35.64%** | **13.72%** | **13.33%** | 9.49% | **21.67%** | **18.77% (`+1.69%`)** | **$p = 1.46 \times 10^{-4}$** |
+| **Full Multi-Paradigm Ensemble (Out-of-Fold `LOSO` Weights)** | **35.90%** | **13.72%** | **13.85%** | **9.62%** | **21.28%** | **18.87% (`+1.79%`)** | **$p = 5.14 \times 10^{-5}$** |
+| **10k-Word Brown Decoding (Uniform Top-1: `Base` $\rightarrow$ `Multi-Paradigm`)** | 52.1% $\rightarrow$ **57.2%** | 4.6% $\rightarrow$ **5.9%** | 3.1% $\rightarrow$ **3.8%** | 1.7% $\rightarrow$ 1.5% | 11.7% $\rightarrow$ **20.7%** | **14.64% $\rightarrow$ 17.82%** | — |
 
-*\*Unseeded single runs of `ensemble_time_TF_long_short.ipynb` on Participant 1 fluctuate between `34.36%` and `35.00%`; `OmniEEG` (`35.77%–35.90%`) exceeds both, and reaches **`91.57%` exact-word accuracy on 10-letter words**.*
+*\*Unseeded single runs of `ensemble_time_TF_long_short.ipynb` on Participant 1 fluctuate between `34.36%` and `35.00%`; the multi-paradigm ensemble (`35.77%–35.90%`) exceeds both, and reaches **`91.57%` exact-word accuracy on 10-letter words**.*
 
 ### 2. Harder 1D Stratified Split, Unseen-Day Cross-Session & Pure Post-Sensory `[600, 2600] ms`
-- **1D Stratified Split (`stratify=labels`)**: Baseline `5×` mean `16.36%` (`28.59%` Sub 1, `17.95%` Sub 5) $\rightarrow$ **`OmniEEG` `18.44%` (`+2.08%`)** (**`33.72%`** Sub 1, **`24.74%`** Sub 5; [`modal_lab/final_comprehensive_report.json`](modal_lab/final_comprehensive_report.json)).
+- **1D Stratified Split (`stratify=labels`)**: Baseline `5×` mean `16.36%` (`28.59%` Sub 1, `17.95%` Sub 5) $\rightarrow$ **Multi-Paradigm Ensemble `18.44%` (`+2.08%`)** (**`33.72%`** Sub 1, **`24.74%`** Sub 5; [`modal_lab/final_comprehensive_report.json`](modal_lab/final_comprehensive_report.json)).
 - **Unseen-Day Cross-Session (`Train Sessions 1–8` $\rightarrow$ `Test Sessions 9–10`)**: Improves Participant 1 from `26.03%` $\rightarrow$ **`28.65%`** ($+2.63\%$, exact paired McNemar $p = 0.00113$) and lifts the 5-subject mean from `12.46%` $\rightarrow$ **`12.91%`**.
 - **Pure Post-Sensory Sustained Imagery (`[600, 2600] ms`, zero `< 600 ms` visual ERP)**: Reaches **`11.03%`** on Participants 1 and 5 (nearly $3\times$ the `3.85%` chance level, $p < 10^{-10}$).
 
